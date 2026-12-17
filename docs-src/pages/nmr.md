@@ -41,7 +41,7 @@ A `TensorData` diagonalises the symmetric part of its matrix. The getters below 
 | `reduced_anisotropy` | λ₃ − σiso, with λ in Haeberlen order. |
 | `asymmetry` | (λ₂ − λ₁)/`reduced_anisotropy`, with λ in Haeberlen order. |
 | `span` | The largest minus the smallest eigenvalue. |
-| `skew` | 3(λ_mid − σiso)/`span`, with λ_mid the middle eigenvalue in increasing order. |
+| `skew` | 3(σiso − λ_mid)/`span`, with λ_mid the middle eigenvalue in increasing order ([IUPAC 2008](https://doi.org/10.1351/pac200880010059) / [Mason 1993](https://doi.org/10.1016/0926-2040(93)90010-K) shielding convention; negate for chemical shift). |
 | `symmetry` | 2 if spherical, 1 if axial, 0 if triaxial. |
 
 The eigenvalues and eigenvectors that `eigenvalues` and `eigenvectors` return depend on the `convention` property. The four orderings are:
