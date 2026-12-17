@@ -209,29 +209,24 @@ describe('#tensordata', function() {
 
     it('should compute skew following the IUPAC / Herzfeld-Berger shielding convention', function() {
 
-        // Axial shielding with sigma_11 = sigma_22 < sigma_33 => kappa = +1
-        var td_pos = new TensorData([
-            [0, 0, 0],
-            [0, 0, 0],
-            [0, 0, 3]
-        ]);
-        expect(td_pos.skew).to.almost.equal(1);
+        // Axial and symmetric shielding boundary cases: kappa = +1, -1, 0
+        expect(new TensorData([[0, 0, 0], [0, 0, 0], [0, 0, 3]]).skew).to.almost.equal(1);
+        expect(new TensorData([[0, 0, 0], [0, 3, 0], [0, 0, 3]]).skew).to.almost.equal(-1);
+        expect(new TensorData([[0, 0, 0], [0, 1, 0], [0, 0, 2]]).skew).to.almost.equal(0);
 
-        // Axial shielding with sigma_11 < sigma_22 = sigma_33 => kappa = -1
-        var td_neg = new TensorData([
-            [0, 0, 0],
-            [0, 3, 0],
-            [0, 0, 3]
-        ]);
-        expect(td_neg.skew).to.almost.equal(-1);
+        // Invariance under axis permutation, offset and rotation (eigenvalues {0, 1, 4} => kappa = +0.5)
+        var td = new TensorData([[0, 0, 0], [0, 1, 0], [0, 0, 4]]);
+        expect(td.skew).to.almost.equal(0.5);
+        expect(new TensorData([[4, 0, 0], [0, 0, 0], [0, 0, 1]]).skew).to.almost.equal(0.5);
+        expect(new TensorData([[-10, 0, 0], [0, -9, 0], [0, 0, -6]]).skew).to.almost.equal(0.5);
+        expect(new TensorData([[2, 2, 0], [2, 2, 0], [0, 0, 1]]).skew).to.almost.equal(0.5);
 
-        // Symmetric shielding with sigma_22 = sigma_iso => kappa = 0
-        var td_zero = new TensorData([
-            [0, 0, 0],
-            [0, 1, 0],
-            [0, 0, 2]
-        ]);
-        expect(td_zero.skew).to.almost.equal(0);
+        // Independent of active convention
+        td.convention = 'decreasing';
+        expect(td.skew).to.almost.equal(0.5);
+
+        // Undefined (NaN) for an isotropic tensor (span = 0)
+        expect(new TensorData([[5, 0, 0], [0, 5, 0], [0, 0, 5]]).skew).to.be.NaN;
 
     });
 
