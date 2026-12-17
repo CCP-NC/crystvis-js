@@ -197,13 +197,41 @@ describe('#tensordata', function() {
         expect(td.reduced_anisotropy).to.equal(-5);
         expect(td.asymmetry).to.equal(0.2);
         expect(td.span).to.equal(8);
-        expect(td.skew).to.almost.equal(0.75);
+        expect(td.skew).to.almost.equal(-0.75);
 
         expect(td.haeberlen_eigenvectors).to.deep.equal([
             [0, 1, 0],
             [1, 0, 0],
             [0, 0, -1],
         ]);
+
+    });
+
+    it('should compute skew following the IUPAC / Herzfeld-Berger shielding convention', function() {
+
+        // Axial shielding with sigma_11 = sigma_22 < sigma_33 => kappa = +1
+        var td_pos = new TensorData([
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 3]
+        ]);
+        expect(td_pos.skew).to.almost.equal(1);
+
+        // Axial shielding with sigma_11 < sigma_22 = sigma_33 => kappa = -1
+        var td_neg = new TensorData([
+            [0, 0, 0],
+            [0, 3, 0],
+            [0, 0, 3]
+        ]);
+        expect(td_neg.skew).to.almost.equal(-1);
+
+        // Symmetric shielding with sigma_22 = sigma_iso => kappa = 0
+        var td_zero = new TensorData([
+            [0, 0, 0],
+            [0, 1, 0],
+            [0, 0, 2]
+        ]);
+        expect(td_zero.skew).to.almost.equal(0);
 
     });
 
